@@ -1029,6 +1029,11 @@ namespace Greenshot.Base.Languages
         string TornedgeAll { get; }
 
         /// <summary>
+        /// All
+        /// </summary>
+        string TornedgeAllToggle { get; }
+
+        /// <summary>
         /// Bottom side
         /// </summary>
         string TornedgeBottom { get; }

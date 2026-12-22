@@ -21,6 +21,7 @@
 
 
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using Greenshot.Editor.Panels.ViewModels;
 
 namespace Greenshot.Editor.Panels.Views
@@ -36,5 +37,13 @@ namespace Greenshot.Editor.Panels.Views
         }
 
         private void NewEdges_Click(object sender, RoutedEventArgs e) => (DataContext as TornEdgesSectionViewModel)?.NewEdges();
+    }
+
+    /// <summary>
+    /// The aggregate selection reports a mixed state but toggles directly to all or none.
+    /// </summary>
+    public sealed class AllEdgesToggleButton : ToggleButton
+    {
+        protected override void OnToggle() => SetCurrentValue(IsCheckedProperty, IsChecked != true);
     }
 }

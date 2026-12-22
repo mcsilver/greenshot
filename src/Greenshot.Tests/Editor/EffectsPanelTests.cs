@@ -166,6 +166,36 @@ namespace Greenshot.Tests.Editor
         }
 
         [Fact]
+        public void TornEdgesSection_AllEdgesReflectsTheSelectionAndChangesAllSidesAsOneUndoStep()
+        {
+            using var surface = CreateSurface();
+            var tornEdges = surface.AddTornEdges(new TornEdgeEffect { GenerateShadow = false, Edges = new[] { true, false, false, true } });
+            var context = new EditorPanelContext(null, (_, _) => { }, null);
+            context.SetSurface(surface);
+            using var viewModel = (TornEdgesSectionViewModel)new TornEdgesSection(null).CreateViewModel(context);
+            Assert.Null(viewModel.AllEdges);
+
+            viewModel.AllEdges = true;
+            Assert.True(viewModel.AllEdges);
+            Assert.Equal(new[] { true, true, true, true }, tornEdges.Edges);
+            surface.Undo();
+            Assert.Null(viewModel.AllEdges);
+            Assert.Equal(new[] { true, false, false, true }, tornEdges.Edges);
+            surface.Redo();
+            Assert.True(viewModel.AllEdges);
+
+            viewModel.AllEdges = false;
+            Assert.False(viewModel.AllEdges);
+            Assert.Equal(new[] { false, false, false, false }, tornEdges.Edges);
+            surface.Undo();
+            Assert.True(viewModel.AllEdges);
+            surface.Redo();
+            Assert.False(viewModel.AllEdges);
+            viewModel.TornBottom = true;
+            Assert.Null(viewModel.AllEdges);
+        }
+
+        [Fact]
         public void Resize_KeepsTheAspectRatio_AndChecksTheLimit()
         {
             using var surface = CreateSurface();

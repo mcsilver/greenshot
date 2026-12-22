@@ -82,6 +82,29 @@ namespace Greenshot.Editor.Panels.ViewModels
         }
 
         /// <summary>
+        /// True for all four sides, false for none, and null for a mixed selection.
+        /// </summary>
+        public bool? AllEdges
+        {
+            get
+            {
+                if (Settings?.Edges is not { Length: 4 } edges || !edges.Any(edge => edge))
+                {
+                    return false;
+                }
+
+                return edges.All(edge => edge) ? true : (bool?)null;
+            }
+            set
+            {
+                if (value is bool enabled)
+                {
+                    Change(settings => settings.Edges = new[] { enabled, enabled, enabled, enabled }, false);
+                }
+            }
+        }
+
+        /// <summary>
         /// The torn edges have a shadow, switched in the properties of the element
         /// </summary>
         public bool HasShadow => _tornEdges?.GetFieldValueAsBool(FieldType.SHADOW) == true;
@@ -225,6 +248,7 @@ namespace Greenshot.Editor.Panels.ViewModels
             OnPropertyChanged(nameof(TornRight));
             OnPropertyChanged(nameof(TornBottom));
             OnPropertyChanged(nameof(TornLeft));
+            OnPropertyChanged(nameof(AllEdges));
             OnPropertyChanged(nameof(HasShadow));
             OnPropertyChanged(nameof(ShadowDarkness));
             OnPropertyChanged(nameof(ShadowSize));

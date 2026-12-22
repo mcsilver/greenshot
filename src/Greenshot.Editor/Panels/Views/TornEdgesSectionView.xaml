@@ -5,6 +5,7 @@
 <UserControl x:Class="Greenshot.Editor.Panels.Views.TornEdgesSectionView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Greenshot.Editor.Panels.Views"
              xmlns:wpf="clr-namespace:Greenshot.Base.Wpf;assembly=Greenshot.Base"
              Foreground="{Binding Path=(wpf:ThemeScope.Theme).ForegroundBrush, RelativeSource={RelativeSource Self}}">
     <UserControl.Resources>
@@ -16,16 +17,112 @@
             <Style TargetType="Label" BasedOn="{StaticResource GreenshotLabelStyle}">
                 <Setter Property="Padding" Value="0,6,0,2"/>
             </Style>
+            <Style x:Key="EdgeToggleStyle" TargetType="ToggleButton">
+                <Setter Property="Background" Value="{Binding Path=(wpf:ThemeScope.Theme).ButtonBackgroundBrush, RelativeSource={RelativeSource Self}}"/>
+                <Setter Property="BorderBrush" Value="{Binding Path=(wpf:ThemeScope.Theme).ControlBorderBrush, RelativeSource={RelativeSource Self}}"/>
+                <Setter Property="Foreground" Value="{Binding Path=(wpf:ThemeScope.Theme).ForegroundBrush, RelativeSource={RelativeSource Self}}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="FontSize" Value="{wpf:FontSize 12}"/>
+                <Setter Property="FocusVisualStyle" Value="{StaticResource GreenshotFocusVisual}"/>
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Grid>
+                                <!-- Use the same geometry for drawing and hit testing the mitred segment. -->
+                                <Path x:Name="Edge" Data="{TemplateBinding Clip}" Fill="{TemplateBinding Background}"
+                                      Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2"/>
+                                <Grid Margin="{TemplateBinding Padding}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="10"/>
+                                    </Grid.RowDefinitions>
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                    <!-- The check or dash distinguishes the state even without the accent color. -->
+                                    <Path x:Name="StateIndicator" Grid.Row="1" Data="M 1,4 L 4,7 11,1"
+                                          Width="12" Height="8" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Visibility="Hidden" IsHitTestVisible="False"/>
+                                </Grid>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="{Binding Path=(wpf:ThemeScope.Theme).ButtonHoverBrush, RelativeSource={RelativeSource Self}}"/>
+                                    <Setter Property="Foreground" Value="{Binding Path=(wpf:ThemeScope.Theme).HighlightForegroundBrush, RelativeSource={RelativeSource Self}}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="StateIndicator" Property="Visibility" Value="Visible"/>
+                                    <Setter Property="Background" Value="{Binding Path=(wpf:ThemeScope.Theme).AccentBrush, RelativeSource={RelativeSource Self}}"/>
+                                    <Setter Property="Foreground" Value="{Binding Path=(wpf:ThemeScope.Theme).AccentForegroundBrush, RelativeSource={RelativeSource Self}}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="{x:Null}">
+                                    <Setter TargetName="StateIndicator" Property="Visibility" Value="Visible"/>
+                                    <Setter TargetName="StateIndicator" Property="Data" Value="M 1,4 L 11,4"/>
+                                    <Setter TargetName="Edge" Property="StrokeThickness" Value="4"/>
+                                    <Setter Property="BorderBrush" Value="{Binding Path=(wpf:ThemeScope.Theme).AccentBrush, RelativeSource={RelativeSource Self}}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Edge" Property="Opacity" Value="0.8"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Edge" Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                    <Setter TargetName="Edge" Property="StrokeThickness" Value="4"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.5"/>
+                                    <Setter Property="Cursor" Value="Arrow"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
     <StackPanel Margin="0,2,0,0">
-        <WrapPanel>
-            <CheckBox Content="{wpf:Text Editor.TornedgeTop}" IsChecked="{Binding TornTop}" Margin="0,2,12,2"/>
-            <CheckBox Content="{wpf:Text Editor.TornedgeRight}" IsChecked="{Binding TornRight}" Margin="0,2,12,2"/>
-            <CheckBox Content="{wpf:Text Editor.TornedgeBottom}" IsChecked="{Binding TornBottom}" Margin="0,2,12,2"/>
-            <CheckBox Content="{wpf:Text Editor.TornedgeLeft}" IsChecked="{Binding TornLeft}" Margin="0,2,12,2"/>
-        </WrapPanel>
+        <!-- Fixed frame proportions, scaled down only when the panel is narrow. The clips keep
+             overlapping button bounds from intercepting clicks on their neighboring segments. -->
+        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Center" Margin="0,2" FlowDirection="LeftToRight">
+            <Grid Width="240" Height="144">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="40"/>
+                    <RowDefinition Height="64"/>
+                    <RowDefinition Height="40"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="72"/>
+                    <ColumnDefinition Width="96"/>
+                    <ColumnDefinition Width="72"/>
+                </Grid.ColumnDefinitions>
+                <local:AllEdgesToggleButton Grid.Row="1" Grid.Column="1" Margin="2" Style="{StaticResource EdgeToggleStyle}" Padding="4,2"
+                                            Clip="M 1,1 L 91,1 91,59 1,59 Z" IsThreeState="True"
+                                            Content="{wpf:Text Editor.TornedgeAllToggle}" ToolTip="{wpf:Text Editor.TornedgeAll}"
+                                            AutomationProperties.Name="{wpf:Text Editor.TornedgeAll}" IsChecked="{Binding AllEdges, Mode=TwoWay}"/>
+                <ToggleButton Grid.ColumnSpan="3" Style="{StaticResource EdgeToggleStyle}" Padding="74,2"
+                              Clip="M 1,1 L 239,1 166,39 74,39 Z"
+                              Content="{wpf:Text Core.ContextmenuCapturefullscreenTop}" ToolTip="{wpf:Text Editor.TornedgeTop}"
+                              AutomationProperties.Name="{wpf:Text Editor.TornedgeTop}" IsChecked="{Binding TornTop}"/>
+                <ToggleButton Grid.Column="2" Grid.RowSpan="3" Style="{StaticResource EdgeToggleStyle}" Padding="4,42"
+                              Clip="M 71,3 L 71,141 1,103 1,41 Z"
+                              Content="{wpf:Text Core.ContextmenuCapturefullscreenRight}" ToolTip="{wpf:Text Editor.TornedgeRight}"
+                              AutomationProperties.Name="{wpf:Text Editor.TornedgeRight}" IsChecked="{Binding TornRight}"/>
+                <ToggleButton Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource EdgeToggleStyle}" Padding="74,2"
+                              Clip="M 74,1 L 166,1 239,39 1,39 Z"
+                              Content="{wpf:Text Core.ContextmenuCapturefullscreenBottom}" ToolTip="{wpf:Text Editor.TornedgeBottom}"
+                              AutomationProperties.Name="{wpf:Text Editor.TornedgeBottom}" IsChecked="{Binding TornBottom}"/>
+                <ToggleButton Grid.RowSpan="3" Style="{StaticResource EdgeToggleStyle}" Padding="4,42"
+                              Clip="M 1,3 L 71,41 71,103 1,141 Z"
+                              Content="{wpf:Text Core.ContextmenuCapturefullscreenLeft}" ToolTip="{wpf:Text Editor.TornedgeLeft}"
+                              AutomationProperties.Name="{wpf:Text Editor.TornedgeLeft}" IsChecked="{Binding TornLeft}"/>
+            </Grid>
+        </Viewbox>
         <Button Style="{StaticResource SecondaryButtonStyle}" Content="{wpf:Text Editor.CutMarkReseed}" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="10,4"
                 Click="NewEdges_Click"/>
 
